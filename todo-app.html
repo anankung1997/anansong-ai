@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>To-Do List App</title>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta2/css/all.min.css">
+</head>
+<body class="bg-gray-100 p-6">
+    <div class="container mx-auto max-w-md">
+        <h1 class="text-2xl font-bold mb-4 text-center">To-Do List App</h1>
+        <div class="mb-4">
+            <input id="taskInput" type="text" class="w-full p-2 border rounded" placeholder="Add a new task..."/>
+            <button id="addTaskBtn" class="mt-2 w-full bg-blue-500 text-white p-2 rounded hover:bg-blue-600"><i class="fas fa-plus"></i> Add Task</button>
+        </div>
+        <ul id="taskList" class="list-disc pl-5"></ul>
+    </div>
+
+    <script>
+        // Initialize tasks from local storage
+        let tasks = JSON.parse(localStorage.getItem('tasks')) || [];
+        const taskList = document.getElementById('taskList');
+
+        // Function to render tasks
+        function renderTasks() {
+            taskList.innerHTML = '';
+            tasks.forEach((task, index) => {
+                const li = document.createElement('li');
+                li.className = 'flex justify-between items-center mb-2';
+                li.innerHTML = `
+                    <span class="${task.completed ? 'line-through text-gray-500' : ''}">${task.text}</span>
+                    <div>
+                        <button onclick="toggleTask(${index})" class="text-green-500 mx-2"><i class="fas fa-check"></i></button>
+                        <button onclick="editTask(${index})" class="text-blue-500 mx-2"><i class="fas fa-edit"></i></button>
+                        <button onclick="deleteTask(${index})" class="text-red-500"><i class="fas fa-trash"></i></button>
+                    </div>
+                `;
+                taskList.appendChild(li);
+            });
+        }
+
+        // Function to add a new task
+        document.getElementById('addTaskBtn').onclick = () => {
+            const taskInput = document.getElementById('taskInput');
+            if (taskInput.value) {
+                tasks.push({ text: taskInput.value, completed: false });
+                localStorage.setItem('tasks', JSON.stringify(tasks));
+                taskInput.value = '';
+                renderTasks();
+            }
+        };
+
+        // Function to delete a task
+        function deleteTask(index) {
+            tasks.splice(index, 1);
+            localStorage.setItem('tasks', JSON.stringify(tasks));
+            renderTasks();
+        }
+
+        // Function to toggle task completion
+        function toggleTask(index) {
+            tasks[index].completed = !tasks[index].completed;
+            localStorage.setItem('tasks', JSON.stringify(tasks));
+            renderTasks();
+        }
+
+        // Function to edit a task
+        function editTask(index) {
+            const newTaskText = prompt('Edit your task:', tasks[index].text);
+            if (newTaskText) {
+                tasks[index].text = newTaskText;
+                localStorage.setItem('tasks', JSON.stringify(tasks));
+                renderTasks();
+            }
+        }
+
+        // Initial rendering
+        renderTasks();
+    </script>
+</body>
+</html>
